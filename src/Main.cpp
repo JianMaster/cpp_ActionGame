@@ -7,7 +7,7 @@ using std::string;
 constexpr int SCREEN_WIDTH = 1280;
 constexpr int SCREEN_HEIGHT = 720;
 constexpr float FIXED_DELTA_TIME = 0.02f;
-constexpr float FIXED_DELTA_TIME_LIMIT = 0.25f;
+constexpr float FIXED_ACCUMULATOR_LIMIT = 0.25f;
 
 void Update(float dt);
 void FixedUpdate(float dt);
@@ -24,11 +24,13 @@ int main()
     while (!WindowShouldClose())
     {
         float dt = GetFrameTime();
-        accumulator = std::min(accumulator + dt, FIXED_DELTA_TIME_LIMIT);
+        input.Update(dt);
+        accumulator = std::min(accumulator + dt, FIXED_ACCUMULATOR_LIMIT);
         while (accumulator >= FIXED_DELTA_TIME)
         {
             FixedUpdate(FIXED_DELTA_TIME);
             accumulator -= FIXED_DELTA_TIME;
+            input.Reset();
         }
         Update(dt);
 
@@ -41,7 +43,6 @@ int main()
 
 void Update(float dt)
 {
-    input.Update(dt);
 }
 
 bool sch = false;
@@ -67,7 +68,6 @@ void FixedUpdate(float fixedDt)
     }
     if (input.WasPressed(Action::Jump))
         TraceLog(LOG_INFO, "Jump pressed");
-    input.Reset();
 }
 
 void Draw()

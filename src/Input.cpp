@@ -27,7 +27,6 @@ void Input::Update(float dt)
 
 void Input::Reset()
 {
-    _dir = Vector2Zero();
     for (auto &[action, down] : _keyMap)
     {
         down = false;
@@ -42,7 +41,7 @@ Vector2 Input::GetMove() const
 bool Input::WasPressed(Action a) const
 {
     auto it = _keyMap.find(a);
-    return it->second;
+    return it != _keyMap.end() && it->second;
 }
 
 bool Input::IsDown(Action a) const
