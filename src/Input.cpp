@@ -6,7 +6,7 @@ Input::Input()
     _keyMap[Action::Attack] = false;
 }
 
-void Input::Update()
+void Input::Update(float dt)
 {
     _dir = Vector2Zero();
     if (IsKeyDown(KEY_W))
@@ -19,9 +19,9 @@ void Input::Update()
         _dir.x += 1;
     _dir = Vector2Normalize(_dir);
 
-    if (IsKeyDown(KEY_SPACE))
+    if (IsKeyPressed(KEY_K))
         _keyMap[Action::Jump] = true;
-    if (IsKeyDown(KEY_J))
+    if (IsKeyPressed(KEY_J))
         _keyMap[Action::Attack] = true;
 }
 
@@ -39,21 +39,21 @@ Vector2 Input::GetMove() const
     return _dir;
 }
 
-bool Input::IsDown(Action a) const
+bool Input::WasPressed(Action a) const
 {
     auto it = _keyMap.find(a);
     return it->second;
 }
 
-bool Input::IsPress(Action a) const
+bool Input::IsDown(Action a) const
 {
     if (a == Action::Jump)
     {
-        return IsKeyPressed(KEY_SPACE);
+        return IsKeyDown(KEY_K);
     }
     if (a == Action::Attack)
     {
-        return IsKeyPressed(KEY_J);
+        return IsKeyDown(KEY_J);
     }
 
     return false;

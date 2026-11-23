@@ -19,14 +19,15 @@ int main()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "ActionGame");
     SetTargetFPS(60);
 
-    float accumulator = 0; // fixedTime 
+    float accumulator = 0; // fixedTime
 
     while (!WindowShouldClose())
     {
         float dt = GetFrameTime();
         accumulator = std::min(accumulator + dt, FIXED_DELTA_TIME_LIMIT);
-        while(accumulator >= FIXED_DELTA_TIME){
-            FixedUpdate(dt);
+        while (accumulator >= FIXED_DELTA_TIME)
+        {
+            FixedUpdate(FIXED_DELTA_TIME);
             accumulator -= FIXED_DELTA_TIME;
         }
         Update(dt);
@@ -40,11 +41,32 @@ int main()
 
 void Update(float dt)
 {
-    input.Update();
+    input.Update(dt);
 }
 
-void FixedUpdate(float dt)
+bool sch = false;
+void FixedUpdate(float fixedDt)
 {
+    if (input.WasPressed(Action::Attack))
+    {
+
+        if (sch)
+        {
+            SetTargetFPS(15);
+        }
+        else
+        {
+            SetTargetFPS(144);
+        }
+        sch = !sch;
+    }
+    auto dir = input.GetMove();
+    if (dir != Vector2Zero())
+    {
+        TraceLog(LOG_INFO, "dir = (%.2f, %.2f)", dir.x, dir.y);
+    }
+    if (input.WasPressed(Action::Jump))
+        TraceLog(LOG_INFO, "Jump pressed");
     input.Reset();
 }
 

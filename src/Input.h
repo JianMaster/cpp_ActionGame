@@ -18,9 +18,9 @@ private:
 
 public:
     Input();
-    void Update();
+    void Update(float);
     void Reset();
     Vector2 GetMove() const;
-    bool IsDown(Action a) const;
-    bool IsPress(Action a) const;
+    bool WasPressed(Action) const;
+    bool IsDown(Action) const;
 };
