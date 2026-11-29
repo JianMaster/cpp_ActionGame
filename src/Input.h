@@ -7,14 +7,15 @@
 enum class Action
 {
     Jump,
-    Attack
+    Attack,
+    Pause,
 };
 
 class Input
 {
 private:
-    Vector2 _dir{0, 0};
-    std::unordered_map<Action, bool> _keyMap{};
+    Vector2 m_dir{0, 0};
+    std::unordered_map<Action, bool> m_keyMap{};
 
 public:
     Input();

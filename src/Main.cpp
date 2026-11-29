@@ -6,14 +6,14 @@ using std::string;
 
 constexpr int SCREEN_WIDTH = 1280;
 constexpr int SCREEN_HEIGHT = 720;
-constexpr float FIXED_DELTA_TIME = 0.02f;
+constexpr float FIXED_DELTA_TIME = 1.0f / 60;
 constexpr float FIXED_ACCUMULATOR_LIMIT = 0.25f;
 
 void Update(float dt);
 void FixedUpdate(float dt);
 void Draw();
 
-Input input{};
+Input g_input{};
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "ActionGame");
@@ -24,13 +24,13 @@ int main()
     while (!WindowShouldClose())
     {
         float dt = GetFrameTime();
-        input.Update(dt);
+        g_input.Update(dt);
         accumulator = std::min(accumulator + dt, FIXED_ACCUMULATOR_LIMIT);
         while (accumulator >= FIXED_DELTA_TIME)
         {
             FixedUpdate(FIXED_DELTA_TIME);
             accumulator -= FIXED_DELTA_TIME;
-            input.Reset();
+            g_input.Reset();
         }
         Update(dt);
 
@@ -48,7 +48,7 @@ void Update(float dt)
 bool sch = false;
 void FixedUpdate(float fixedDt)
 {
-    if (input.WasPressed(Action::Attack))
+    if (g_input.WasPressed(Action::Pause))
     {
 
         if (sch)
@@ -61,12 +61,12 @@ void FixedUpdate(float fixedDt)
         }
         sch = !sch;
     }
-    auto dir = input.GetMove();
+    auto dir = g_input.GetMove();
     if (dir != Vector2Zero())
     {
         TraceLog(LOG_INFO, "dir = (%.2f, %.2f)", dir.x, dir.y);
     }
-    if (input.WasPressed(Action::Jump))
+    if (g_input.WasPressed(Action::Jump))
         TraceLog(LOG_INFO, "Jump pressed");
 }
 
