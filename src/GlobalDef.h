@@ -8,5 +8,5 @@ constexpr float FIXED_ACCUMULATOR_LIMIT = 0.25f;
 constexpr int BODY_WIDTH = 50;
 constexpr int BODY_HEIGHT = 120;
 constexpr float SPEED = 300.0f;
-constexpr float JUMP_HEIGHT = 200.0f;
-constexpr float JUMP_DURATION = 1.0f;
+constexpr float JUMP_HEIGHT = 100.0f;
+constexpr float JUMP_DURATION = 0.5f;
