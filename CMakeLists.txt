@@ -27,7 +27,10 @@ endif()
 add_executable (ActionGame 
   src/Main.cpp
   src/Input.cpp
-  src/Input.h)
+  src/Input.h
+  src/Player.h
+  src/Player.cpp
+  src/GlobalDef.h)
 target_link_libraries(${PROJECT_NAME} raylib)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
