@@ -9,8 +9,9 @@ Player::Player()
 void Player::FixedUpdate(const Input &input, float f_dt)
 {
     Vector2 dir = input.GetMove();
-    dir.y *= 0.66f; // 画面の深いところに移動するスピードは2/3
+    dir.y *= Y_SPEED; // 画面の深いところに移動するスピードは2/3
     m_pos += dir * SPEED * f_dt;
+    Physics();
 
     if (!m_isJump && input.WasPressed(Action::Jump))
     {
@@ -22,6 +23,12 @@ void Player::FixedUpdate(const Input &input, float f_dt)
     {
         OnJump(f_dt);
     }
+}
+
+void Player::Physics()
+{
+    float y = Clamp(m_pos.y, 0, SCREEN_HEIGHT);
+    m_pos.y = y;
 }
 
 void Player::Renderer()

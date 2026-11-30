@@ -19,6 +19,7 @@ private:
     float m_jumpTimer{0};
 
     void OnJump(float);
+    void Physics();
 
 public:
     Player(/* args */);
