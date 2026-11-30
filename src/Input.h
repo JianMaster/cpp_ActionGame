@@ -2,7 +2,6 @@
 
 #include <unordered_map>
 #include "raylib.h"
-#include "raymath.h"
 
 enum class Action
 {

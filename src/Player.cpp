@@ -1,4 +1,9 @@
+#include "GlobalDef.h"
 #include "Player.h"
+#include <algorithm>
+#include "reasings.h"
+#include "raymath.h"
+#include "Input.h"
 
 Player::Player()
 {
@@ -27,11 +32,11 @@ void Player::FixedUpdate(const Input &input, float f_dt)
 
 void Player::Physics()
 {
-    float y = Clamp(m_pos.y, 0, SCREEN_HEIGHT);
+    float y = Clamp(m_pos.y, 0 + BACKGROUND_HEIGHT, SCREEN_HEIGHT);
     m_pos.y = y;
 }
 
-void Player::Renderer()
+void Player::Renderer() const
 {
     DrawEllipseV(m_pos, 40.0f, 12.0f, Fade(BLACK, 0.3f));
     DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, RED);

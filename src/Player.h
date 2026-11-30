@@ -1,11 +1,8 @@
 #pragma once
 
 #include "raylib.h"
-#include "Input.h"
-#include "GlobalDef.h"
-#include <algorithm>
-#include "reasings.h"
 
+class Input;
 
 class Player
 {
@@ -24,5 +21,5 @@ private:
 public:
     Player(/* args */);
     void FixedUpdate(const Input &, float);
-    void Renderer();
+    void Renderer() const;
 };
