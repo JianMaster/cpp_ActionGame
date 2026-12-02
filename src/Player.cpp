@@ -26,7 +26,7 @@ void Player::FixedUpdate(const Input &input, float f_dt)
     }
     if (m_isJump)
     {
-        OnJump(f_dt);
+        OnJump();
     }
 }
 
@@ -42,20 +42,21 @@ void Player::Renderer() const
     DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, RED);
 }
 
-void Player::OnJump(float f_dt)
+void Player::OnJump()
 {
-    m_jumpTimer += f_dt;
+    const float t = static_cast<float>(m_jumpTimer);
+    const float duration = static_cast<float>(JUMP_DURATION);
     if (m_jumpTimer < JUMP_DURATION)
     {
-        m_height = EaseQuadOut(m_jumpTimer, 0, JUMP_HEIGHT, JUMP_DURATION);
+        m_height = EaseQuadOut(t, 0, JUMP_HEIGHT, duration);
     }
     else
     {
-        m_jumpTimer = std::min(m_jumpTimer, JUMP_DURATION * 2);
-        m_height = EaseQuadIn(m_jumpTimer - JUMP_DURATION, JUMP_HEIGHT, -JUMP_HEIGHT, JUMP_DURATION);
+        m_height = EaseQuadIn(t - duration, JUMP_HEIGHT, -JUMP_HEIGHT, duration);
     }
     if (m_jumpTimer >= JUMP_DURATION * 2)
     {
         m_isJump = false;
     }
+    m_jumpTimer++;
 }

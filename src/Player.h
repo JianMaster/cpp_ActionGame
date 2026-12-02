@@ -13,9 +13,9 @@ private:
     float m_height{0};
     bool m_isJump{false};
     int m_jumpDir{0};
-    float m_jumpTimer{0};
+    int m_jumpTimer{0};
 
-    void OnJump(float);
+    void OnJump();
     void Physics();
 
 public:
