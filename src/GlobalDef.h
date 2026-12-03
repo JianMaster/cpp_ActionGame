@@ -2,7 +2,7 @@
 
 constexpr int SCREEN_WIDTH = 1280;
 constexpr int SCREEN_HEIGHT = 720;
-constexpr int BACKGROUND_HEIGHT = 200;
+constexpr int BACKGROUND_HEIGHT = 400;
 constexpr float FIXED_DELTA_TIME = 1 / 60.0f;
 constexpr float FIXED_ACCUMULATOR_LIMIT = 0.25f;
 

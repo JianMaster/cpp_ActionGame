@@ -18,13 +18,12 @@ void Player::FixedUpdate(const Input &input, float f_dt)
     m_pos += dir * SPEED * f_dt;
     Physics();
 
-    if (!m_isJump && input.WasPressed(Action::Jump))
+    if (IsState(PlayerState::FREE) && input.WasPressed(Action::Jump))
     {
-        m_isJump = true;
         m_height = 0;
-        m_jumpTimer = 0;
+        SetState(PlayerState::JUMP);
     }
-    if (m_isJump)
+    if (IsState(PlayerState::JUMP))
     {
         OnJump();
     }
@@ -36,6 +35,12 @@ void Player::Physics()
     m_pos.y = y;
 }
 
+void Player::SetState(PlayerState newState)
+{
+    m_state = newState;
+    m_stateTimerMap[m_state] = 0;
+}
+
 void Player::Renderer() const
 {
     DrawEllipseV(m_pos, 40.0f, 12.0f, Fade(BLACK, 0.3f));
@@ -44,9 +49,10 @@ void Player::Renderer() const
 
 void Player::OnJump()
 {
-    const float t = static_cast<float>(m_jumpTimer);
+    const int stateTimer = m_stateTimerMap[PlayerState::JUMP];
+    const float t = static_cast<float>(stateTimer);
     const float duration = static_cast<float>(JUMP_DURATION);
-    if (m_jumpTimer < JUMP_DURATION)
+    if (stateTimer < JUMP_DURATION)
     {
         m_height = EaseQuadOut(t, 0, JUMP_HEIGHT, duration);
     }
@@ -54,9 +60,9 @@ void Player::OnJump()
     {
         m_height = EaseQuadIn(t - duration, JUMP_HEIGHT, -JUMP_HEIGHT, duration);
     }
-    if (m_jumpTimer >= JUMP_DURATION * 2)
+    if (stateTimer >= JUMP_DURATION * 2)
     {
-        m_isJump = false;
+        SetState(PlayerState::FREE);
     }
-    m_jumpTimer++;
+    m_stateTimerMap[PlayerState::JUMP]++;
 }
