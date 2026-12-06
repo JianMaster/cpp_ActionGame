@@ -32,7 +32,8 @@ add_executable (ActionGame
   src/Player.cpp
   src/GlobalDef.h
   src/reasings.h
-  src/Action.cpp)
+  src/ActionData.h
+  src/ActionData.cpp)
 target_link_libraries(${PROJECT_NAME} raylib)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
