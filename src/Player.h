@@ -4,6 +4,8 @@
 #include <unordered_map>
 
 class Input;
+struct CancelSeg;
+enum class Action;
 enum class PlayerState
 {
     FREE,
@@ -16,17 +18,26 @@ class Player
 private:
     Vector2 m_pos{0, 0};
     PlayerState m_state{PlayerState::FREE};
-    std::unordered_map<PlayerState, int> m_stateTimerMap{
-        {PlayerState::FREE, 0},
-        {PlayerState::JUMP, 0},
-        {PlayerState::ACTION, 0},
-    };
+    std::unordered_map<PlayerState, int> m_stateTimerMap;
 
     // Jump
     float m_height{0};
     int m_jumpDir{0};
 
+    // Action
+    int m_startActionId{0};
+    int m_curActionId{0};
+
+    void ChangePos(const Vector2 &dir);
+    const CancelSeg *CheckNextAction(int actionId, int curFrame, Action action) const;
+    void EnterAction(int actionId);
+    void OnAction();
+    void ExitAciton();
+
+    void EnterJump();
     void OnJump();
+    void ExitJump();
+    
     void Physics();
     void SetState(PlayerState newState);
 
