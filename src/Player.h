@@ -28,7 +28,11 @@ private:
     int m_startActionId{0};
     int m_curActionId{0};
 
+    void Transition(const Input &input);
+
     void ChangePos(const Vector2 &dir);
+    void OnMove(Vector2 dir, float f_dt);
+
     const CancelSeg *CheckNextAction(int actionId, int curFrame, Action action) const;
     void EnterAction(int actionId);
     void OnAction();
@@ -44,6 +48,7 @@ private:
 public:
     Player(/* args */);
     void FixedUpdate(const Input &, float f_dt);
+    void LateFixedUpdate(float f_dt);
     void Renderer() const;
     inline bool IsState(PlayerState state) const { return m_state == state; }
     inline PlayerState GetState() const { return m_state; }

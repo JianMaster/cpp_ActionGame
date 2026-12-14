@@ -13,7 +13,8 @@ struct Main
     Player m_player{};
     void Entry();
     void Update(float dt);
-    void FixedUpdate(float dt);
+    void FixedUpdate(float f_dt);
+    void LateFixedUpdate(float f_dt);
     void Draw();
 };
 
@@ -41,6 +42,7 @@ void Main::Entry()
             FixedUpdate(FIXED_DELTA_TIME);
             accumulator -= FIXED_DELTA_TIME;
             m_input.Reset();
+            LateFixedUpdate(FIXED_DELTA_TIME);
         }
         Update(dt);
 
@@ -53,9 +55,9 @@ void Main::Update(float dt)
 }
 
 bool sch = false;
-void Main::FixedUpdate(float fixedDt)
+void Main::FixedUpdate(float f_dt)
 {
-    m_player.FixedUpdate(m_input, fixedDt);
+    m_player.FixedUpdate(m_input, f_dt);
     if (m_input.WasPressed(Action::Pause))
     {
 
@@ -69,13 +71,11 @@ void Main::FixedUpdate(float fixedDt)
         }
         sch = !sch;
     }
-    auto dir = m_input.GetMove();
-    if (dir != Vector2Zero())
-    {
-        TraceLog(LOG_INFO, "dir = (%.2f, %.2f)", dir.x, dir.y);
-    }
-    if (m_input.WasPressed(Action::Jump))
-        TraceLog(LOG_INFO, "Jump pressed");
+}
+
+void Main::LateFixedUpdate(float f_dt)
+{
+    m_player.LateFixedUpdate(f_dt);
 }
 
 void Main::Draw()

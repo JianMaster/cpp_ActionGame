@@ -5,52 +5,64 @@
 #include "raymath.h"
 #include "Input.h"
 #include "ActionData.h"
+#include <string>
 
 Player::Player()
 {
     TraceLog(LOG_INFO, "player spawn!!");
-    m_stateTimerMap[PlayerState::FREE] = 0;
-    m_stateTimerMap[PlayerState::JUMP] = 0;
-    m_stateTimerMap[PlayerState::ACTION] = 0;
+    m_stateTimerMap[PlayerState::FREE] = DEFAULT_START_FRAME;
+    m_stateTimerMap[PlayerState::JUMP] = DEFAULT_START_FRAME;
+    m_stateTimerMap[PlayerState::ACTION] = DEFAULT_START_FRAME;
     m_pos = Vector2{100, SCREEN_HEIGHT / 2};
 }
 
 void Player::FixedUpdate(const Input &input, float f_dt)
 {
-    Vector2 dir = input.GetMove();
-    dir.y *= Y_SPEED; // 画面の深いところに移動するスピードは2/3
-    ChangePos(dir * SPEED * f_dt);
+    Transition(input);
 
-    if (IsState(PlayerState::FREE) && input.WasPressed(Action::Jump))
+    switch (m_state)
     {
-        EnterJump();
-    }
-    if (IsState(PlayerState::JUMP))
-    {
+    case PlayerState::FREE:
+        OnMove(input.GetMove(), f_dt);
+        break;
+    case PlayerState::JUMP:
+        OnMove(input.GetMove(), f_dt);
         OnJump();
-    }
-
-    if (input.WasPressed(Action::Attack))
-    {
-        if (IsState(PlayerState::FREE))
-        {
-            EnterAction(m_startActionId);
-        }
-        else if (IsState(PlayerState::ACTION))
-        {
-            const auto *next = CheckNextAction(m_curActionId, m_stateTimerMap[PlayerState::ACTION], Action::Attack);
-            if (next != nullptr)
-            {
-                EnterAction(next->nextId);
-            }
-        }
-    }
-    if (IsState(PlayerState::ACTION))
-    {
+        break;
+    case PlayerState::ACTION:
         OnAction();
+        break;
+    default:
+        break;
     }
 
     Physics();
+}
+
+void Player::LateFixedUpdate(float f_dt)
+{
+    m_stateTimerMap[m_state]++;
+    int nextFrame = m_stateTimerMap[m_state];
+    switch (m_state)
+    {
+    case PlayerState::JUMP:
+        if (nextFrame > JUMP_DURATION * 2)
+        {
+            ExitJump();
+        }
+        break;
+    case PlayerState::ACTION:
+    {
+        const auto &data = ActionDataManager::GetActionData(m_curActionId);
+        if (nextFrame > data.frames.back().to)
+        {
+            ExitAciton();
+        }
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 void Player::Physics()
@@ -62,7 +74,7 @@ void Player::Physics()
 void Player::SetState(PlayerState newState)
 {
     m_state = newState;
-    m_stateTimerMap[m_state] = 0;
+    m_stateTimerMap[m_state] = DEFAULT_START_FRAME;
 }
 
 void Player::Renderer() const
@@ -70,15 +82,57 @@ void Player::Renderer() const
     DrawEllipseV(m_pos, 40.0f, 12.0f, Fade(BLACK, 0.3f));
     DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, RED);
 
-    DrawText(TextFormat("State: %d", static_cast<int>(m_state)), 10, 30, 20, BLACK);
+    DrawText(TextFormat("State: %d", static_cast<int>(m_state)), 0, 30, 20, BLACK);
     if (IsState(PlayerState::ACTION))
     {
+        DrawText(TextFormat("ActionName: %s", ActionDataManager::GetActionData(m_curActionId).name.c_str()), 0, 50, 20, BLACK);
+    }
+    if (IsState(PlayerState::ACTION))
+    {
+    }
+}
+
+void Player::Transition(const Input &input)
+{
+    switch (m_state)
+    {
+    case PlayerState::FREE:
+        if (input.WasPressed(Action::Jump))
+        {
+            EnterJump();
+        }
+        else if (input.WasPressed(Action::Attack))
+        {
+            EnterAction(m_startActionId);
+        }
+
+        break;
+    case PlayerState::JUMP:
+        break;
+    case PlayerState::ACTION:
+        if (input.WasPressed(Action::Attack))
+        {
+            const auto *next = CheckNextAction(m_curActionId, m_stateTimerMap[PlayerState::ACTION], Action::Attack);
+            if (next != nullptr)
+            {
+                EnterAction(next->nextId);
+            }
+        }
+        break;
+    default:
+        break;
     }
 }
 
 void Player::ChangePos(const Vector2 &dir)
 {
     m_pos += dir;
+}
+
+void Player::OnMove(Vector2 dir, float f_dt)
+{
+    dir.y *= Y_SPEED; // 画面の深いところに移動するスピードは2/3
+    ChangePos(dir * SPEED * f_dt);
 }
 
 const CancelSeg *Player::CheckNextAction(int actionId, int curFrame, Action action) const
@@ -102,9 +156,9 @@ void Player::EnterAction(int actionId)
 
 void Player::OnAction()
 {
-    m_stateTimerMap[PlayerState::ACTION]++;
     const auto &actionData = ActionDataManager::GetActionData(m_curActionId);
     const int curFrame = m_stateTimerMap[PlayerState::ACTION];
+
     for (int i = 0; i < actionData.frames.size(); ++i)
     {
         const auto &data = actionData.frames[i];
@@ -116,7 +170,6 @@ void Player::OnAction()
             break;
         }
     }
-    // TODO: 动作结束check
 }
 
 void Player::ExitAciton()
@@ -132,13 +185,7 @@ void Player::EnterJump()
 
 void Player::OnJump()
 {
-    m_stateTimerMap[PlayerState::JUMP]++;
     const int stateTimer = m_stateTimerMap[PlayerState::JUMP];
-    if (stateTimer > JUMP_DURATION * 2)
-    {
-        ExitJump();
-        return;
-    }
     const float t = static_cast<float>(stateTimer);
     const float duration = static_cast<float>(JUMP_DURATION);
     if (stateTimer <= JUMP_DURATION)

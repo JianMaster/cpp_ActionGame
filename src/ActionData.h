@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 #include <unordered_map>
+#include <string>
 
 struct HitBox
 {
@@ -32,6 +33,7 @@ struct CancelSeg{
 struct ActionData
 {
     int id;
+    std::string name;
     std::vector<ActionSeg> frames;
     std::vector<CancelSeg> nexts;
 };
