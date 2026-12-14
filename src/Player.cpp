@@ -82,6 +82,7 @@ void Player::Renderer() const
     DrawEllipseV(m_pos, 40.0f, 12.0f, Fade(BLACK, 0.3f));
     DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, BLUE);
 
+    #ifdef GAME_DEBUG
     DrawText(TextFormat("State: %d", static_cast<int>(m_state)), 0, 30, 20, BLACK);
     if (IsState(PlayerState::ACTION))
     {
@@ -101,6 +102,7 @@ void Player::Renderer() const
             }
         }
     }
+    #endif
 }
 
 void Player::Transition(const Input &input)

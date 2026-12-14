@@ -36,6 +36,16 @@ add_executable (ActionGame
   src/ActionData.cpp)
 target_link_libraries(${PROJECT_NAME} raylib)
 
+target_compile_definitions(ActionGame PRIVATE
+  $<$<CONFIG:Debug>:GAME_DEBUG>
+)
+
+target_include_directories(ActionGame PRIVATE src debug)
+
+target_sources(ActionGame PRIVATE
+  debug/Debug.h
+)
+
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET ActionGame PROPERTY CXX_STANDARD 20)
 endif()
