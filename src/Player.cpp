@@ -80,15 +80,26 @@ void Player::SetState(PlayerState newState)
 void Player::Renderer() const
 {
     DrawEllipseV(m_pos, 40.0f, 12.0f, Fade(BLACK, 0.3f));
-    DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, RED);
+    DrawRectangleV({m_pos.x - BODY_WIDTH / 2, m_pos.y - BODY_HEIGHT - m_height}, {BODY_WIDTH, BODY_HEIGHT}, BLUE);
 
     DrawText(TextFormat("State: %d", static_cast<int>(m_state)), 0, 30, 20, BLACK);
     if (IsState(PlayerState::ACTION))
     {
-        DrawText(TextFormat("ActionName: %s", ActionDataManager::GetActionData(m_curActionId).name.c_str()), 0, 50, 20, BLACK);
-    }
-    if (IsState(PlayerState::ACTION))
-    {
+        const ActionData &data = ActionDataManager::GetActionData(m_curActionId);
+        int curFrame = m_stateTimerMap.at(m_state);
+        DrawText(TextFormat("ActionName: %s", data.name.c_str()), 0, 50, 20, BLACK);
+        for (auto &&seg : data.frames)
+        {
+            if (curFrame >= seg.from && curFrame <= seg.to && seg.hitbox.has_value())
+            {
+                Rectangle hitboxRect = seg.hitbox.value().rect;
+                hitboxRect.x += m_pos.x;
+                hitboxRect.y = m_pos.y - hitboxRect.y;
+                DrawRectangleRec(hitboxRect, RED);
+
+                break;
+            }
+        }
     }
 }
 
@@ -164,11 +175,9 @@ void Player::OnAction()
         const auto &data = actionData.frames[i];
         if (curFrame > data.to)
             continue;
-        if (curFrame >= data.from && curFrame <= data.to)
-        {
-            ChangePos(data.dir);
-            break;
-        }
+
+        ChangePos(data.dir);
+        break;
     }
 }
 
